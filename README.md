@@ -40,6 +40,7 @@ Run in this order:
 python braun_sharif_c2.py     # validation table
 python wt_sweep.py            # loading sweep table and wt_sweep.png
 python sensitivity_cn.py      # sensitivity table and plots (takes a few minutes)
+chiller_loop.py               # chiller loop
 ```
 
 ## Outputs
@@ -51,6 +52,7 @@ python sensitivity_cn.py      # sensitivity table and plots (takes a few minutes
 | `eps_surface_LG*.png` | `sensitivity_cn.py` | 3D effectiveness surface over c and n, with literature range and loading paths |
 | `eps_map_LG*.png` | `sensitivity_cn.py` | The same as flat contour maps |
 | `sensitivity_indices.png` | `sensitivity_cn.py` | S_n for the literature range and the stability-limited ranges |
+| `chiller_loop.py` | Couples the tower to a simple R134a chiller and solves the loop for COP at Sharif's lab and Kuwait design conditions. |
 
 ## Main results (Sharif conditions, L/G = 1.25)
 
@@ -59,6 +61,7 @@ python sensitivity_cn.py      # sensitivity table and plots (takes a few minutes
 - Stability is the binding cap: above about 0.215 wt% the nanofluid is unstable at pH 6 (|zeta| < 30 mV). At pH 8 it is stable up to 0.5 wt%.
 - Viscosity does not limit loading: +12 % at 0.5 wt%, PER below 0.7 (limit 5), extra pump power below 10 W against more than 1 kW extra heat rejected.
 - Recommended loading about 0.2 wt%: effectiveness 0.43 to about 0.67 (+53 to 56 %), outlet water about 4.2 C cooler than with plain water.
+- Chiller COP: +24.5 % with 0.15 wt% Fe3O4 at lab conditions, +16.5 % at Kuwait design conditions (0.2 wt% adds only 2 to 3 points more).
 
 ## Inputs and assumptions
 
