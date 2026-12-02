@@ -11,6 +11,7 @@ Assumptions:
 import numpy as np
 from scipy.optimize import brentq
 from CoolProp.HumidAirProp import HAPropsSI
+import matplotlib.pyplot as plt
 
 #moist air properties
 P = 101325  # Pa
@@ -137,3 +138,17 @@ if __name__ == "__main__":
             print(f"  {m_w / m_a:4.2f}  {r['NTU']:5.3f}  {r['T_w_o']:6.2f}  {T_meas:5.1f}  "
                   f"{err:+5.2f}  {r['efficiency']:5.3f}  {r['Q']:6.3f}   {r['m_evap'] * 1000:6.3f}      {r['RH_a_o']:5.3f}")
         print(f"  RMSE = {np.sqrt(np.mean(np.square(errors))):.2f} C")
+        LG = m_w_list / m_a
+        LG_fine = np.linspace(LG.min(), LG.max(), 40)
+        fig, ax = plt.subplots(figsize=(6.5, 4.2))
+        for (name, f), col in zip(fluids.items(), ["#1f5fa8", "#d62728"]):
+            cp_w = cp_nanofluid(f["w_np"])
+            T_model = [braun(L * m_a, m_a, T_w_i, T_db, T_wb, f["c"], f["n"], cp_w)["T_w_o"] for L in LG_fine]
+            ax.plot(LG_fine, T_model, color=col, label=f"{name}, model")
+            ax.plot(LG, f["T_meas"], "o", color=col, mfc="white", mew=1.5, label=f"{name}, Sharif Fig. 14")
+        ax.set_xlabel("L/G")
+        ax.set_ylabel("outlet water temperature T$_{w,o}$ [°C]")
+        ax.legend(frameon=False, fontsize=8)
+        ax.spines[["top", "right"]].set_visible(False)
+        fig.tight_layout()
+        fig.savefig("validation.png", dpi=300)

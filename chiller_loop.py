@@ -80,14 +80,40 @@ def coupled(c, n, cp_w, T_wb, T_db):
 
 
 if __name__ == "__main__":
+    results = {}
     for clim, amb in climates.items():
         print(f"\n{clim}: T_wb = {amb['T_wb']} C, Q_L = {Q_dot_L} kW, {fluid}")
         print("  case                  c      T_w,o   T_w,i   T_cond   W_comp [kW]   COP    dCOP")
         base = None
+        results[clim] = {}
         for name, cs in cases.items():
             c, n = c_n(cs["w"], cs["scenario"])
             r = coupled(c, n, cp_nanofluid(cs["w"] / 100), amb["T_wb"], amb["T_db"])
             if base is None:
                 base = r["COP"]
+            results[clim][name] = r
             print(f"  {name:20s}  {c:5.3f}  {r['T_w_o']:6.2f}  {r['T_w_i']:6.2f}  {r['T_cond']:6.2f}"
                   f"    {r['W_dot']:6.3f}      {r['COP']:5.3f}  {(r['COP'] / base - 1) * 100:+5.1f}%")
+
+    # COP figure: grouped bars, one group per climate
+    import matplotlib.pyplot as plt
+    names = list(cases)
+    colors = ["#9e9e9e", "#1f5fa8", "#e07b00", "#7b3fa0"]
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    x = np.arange(len(climates))
+    width = 0.2
+    for i, (name, col) in enumerate(zip(names, colors)):
+        cops = [results[clim][name]["COP"] for clim in climates]
+        bars = ax.bar(x + (i - 1.5) * width, cops, width * 0.95, color=col, label=name)
+        for b, clim in zip(bars, climates):
+            gain = (results[clim][name]["COP"] / results[clim][names[0]]["COP"] - 1) * 100
+            if i > 0:
+                ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.05, f"+{gain:.0f}%",
+                        ha="center", fontsize=7)
+    ax.set_xticks(x, [f"{clim}\n(T$_{{wb}}$ = {climates[clim]['T_wb']} °C)" for clim in climates])
+    ax.set_ylabel("chiller COP")
+    ax.set_ylim(0, 1.3 * max(r["COP"] for res in results.values() for r in res.values()))
+    ax.legend(frameon=False, fontsize=8, loc="upper center", ncol=2)
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig("cop.png", dpi=300)
