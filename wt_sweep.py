@@ -129,7 +129,7 @@ if __name__ == "__main__":
                   f"{r['dP_turb']:4.1f}-{r['dP_lam']:4.1f}    {z6:4.0f} {ok6}/{z8:4.0f} {ok8}")
 
 
-    # ---------- figures ----------
+    #  figures
 
     fig, ax = plt.subplots(2, 2, figsize=(11, 8))
     colors = {"linear": "#1f5fa8", "saturating": "#e07b00"}
@@ -154,16 +154,13 @@ if __name__ == "__main__":
     ax[0, 0].set_title("(a) effectiveness  (red: unstable at pH 6)", fontsize=10)
     ax[0, 1].set_title("(b) outlet water temperature", fontsize=10)
 
-    # cap 1: viscosity
-    mu_r = [r["mu_ratio"] for r in fine["linear"]]
-    ax[1, 0].plot(w_fine, mu_r, color="#444")
-    ax[1, 0].set_ylabel("μ$_{nf}$ / μ$_{bf}$")
-    ax2 = ax[1, 0].twinx()
-    ax2.plot(w_fine[1:], [r["per"] for r in fine["linear"]][1:], color="#2ca02c", ls="--")
-    ax2.axhline(5, color="#2ca02c", lw=0.8)
-    ax2.set_ylabel("PER (limit 5)", color="#2ca02c")
-    ax2.set_ylim(0, 6)
-    ax[1, 0].set_title("(c) cap 1: viscosity ratio and PER", fontsize=10)
+    # cap 1: viscosity, through PER
+    ax[1, 0].plot(w_fine[1:], [r["per"] for r in fine["linear"]][1:], color="#444")
+    ax[1, 0].axhline(5, color="#d62728", lw=1)
+    ax[1, 0].text(0.5, 5.08, "limit 5", color="#d62728", ha="right", fontsize=8)
+    ax[1, 0].set_ylabel("PER")
+    ax[1, 0].set_ylim(0, 5.5)
+    ax[1, 0].set_title("(c) cap 1: viscosity (PER)", fontsize=10)
 
     # cap 2: stability
     for pH, ls in zip(pH_cases, ["-", "--"]):
@@ -177,6 +174,5 @@ if __name__ == "__main__":
     for a in ax.flat:
         a.set_xlabel("Fe$_3$O$_4$ loading [wt%]")
         a.spines[["top", "right"]].set_visible(False)
-    ax2.spines[["top"]].set_visible(False)
     fig.tight_layout()
     fig.savefig("wt_sweep.png", dpi=300)
