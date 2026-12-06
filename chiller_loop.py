@@ -107,9 +107,7 @@ if __name__ == "__main__":
         bars = ax.bar(x + (i - 1.5) * width, cops, width * 0.95, color=col, label=name)
         for b, clim in zip(bars, climates):
             gain = (results[clim][name]["COP"] / results[clim][names[0]]["COP"] - 1) * 100
-            if i > 0:
-                ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.05, f"+{gain:.0f}%",
-                        ha="center", fontsize=7)
+            
     ax.set_xticks(x, [f"{clim}\n(T$_{{wb}}$ = {climates[clim]['T_wb']} °C)" for clim in climates])
     ax.set_ylabel("chiller COP")
     ax.set_ylim(0, 1.3 * max(r["COP"] for res in results.values() for r in res.values()))

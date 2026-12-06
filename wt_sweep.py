@@ -129,9 +129,9 @@ if __name__ == "__main__":
                   f"{r['dP_turb']:4.1f}-{r['dP_lam']:4.1f}    {z6:4.0f} {ok6}/{z8:4.0f} {ok8}")
 
 
-    #  figures
+        # figures 
 
-    fig, ax = plt.subplots(2, 2, figsize=(11, 8))
+    fig, ax = plt.subplots(1, 3, figsize=(16, 5))
     colors = {"linear": "#1f5fa8", "saturating": "#e07b00"}
 
     # unstable region at pH 6
@@ -139,39 +139,31 @@ if __name__ == "__main__":
     w_unstable = min(unstable6) if unstable6 else None
 
     for s in scenarios:
-        ax[0, 0].plot(w_fine, [r["eps"] for r in fine[s]], color=colors[s], label=s)
-        ax[0, 0].plot(w_list, [r["eps"] for r in res[s]], "o", color=colors[s], ms=5)
-        ax[0, 1].plot(w_fine, [r["T_w_o"] for r in fine[s]], color=colors[s], label=s)
-        ax[0, 1].plot(w_list, [r["T_w_o"] for r in res[s]], "o", color=colors[s], ms=5)
-    for a in (ax[0, 0], ax[0, 1]):
+        ax[0].plot(w_fine, [r["eps"] for r in fine[s]], color=colors[s], label=s)
+        ax[0].plot(w_list, [r["eps"] for r in res[s]], "o", color=colors[s], ms=5)
+        ax[1].plot(w_fine, [r["T_w_o"] for r in fine[s]], color=colors[s], label=s)
+        ax[1].plot(w_list, [r["T_w_o"] for r in res[s]], "o", color=colors[s], ms=5)
+    for a in (ax[0], ax[1]):
         a.axvline(w_ref, color="grey", ls=":", lw=1)
-        a.text(w_ref, a.get_ylim()[0], " Sharif data", fontsize=8, color="grey", va="bottom")
+        a.text(w_ref, a.get_ylim()[0], " measured", fontsize=9, color="grey", va="bottom")
         if w_unstable is not None:
             a.axvspan(w_unstable, 0.5, color="#d62728", alpha=0.08)
-    ax[0, 0].set_ylabel("effectiveness")
-    ax[0, 1].set_ylabel("T$_{w,o}$ [°C]")
-    ax[0, 0].legend(frameon=False)
-    ax[0, 0].set_title("(a) effectiveness  (red: unstable at pH 6)", fontsize=10)
-    ax[0, 1].set_title("(b) outlet water temperature", fontsize=10)
+    ax[0].set_ylabel("effectiveness")
+    ax[1].set_ylabel("T$_{w,o}$ [°C]")
+    ax[0].legend(frameon=False)
+    ax[0].set_title("(a) effectiveness")
+    ax[1].set_title("(b) outlet water temperature")
 
-    # cap 1: viscosity, through PER
-    ax[1, 0].plot(w_fine[1:], [r["per"] for r in fine["linear"]][1:], color="#444")
-    ax[1, 0].axhline(5, color="#d62728", lw=1)
-    ax[1, 0].text(0.5, 5.08, "limit 5", color="#d62728", ha="right", fontsize=8)
-    ax[1, 0].set_ylabel("PER")
-    ax[1, 0].set_ylim(0, 5.5)
-    ax[1, 0].set_title("(c) cap 1: viscosity (PER)", fontsize=10)
-
-    # cap 2: stability
+    # stability
     for pH, ls in zip(pH_cases, ["-", "--"]):
-        ax[1, 1].plot(w_fine, [zeta_abs(w, pH) for w in w_fine], color="#444", ls=ls, label=f"pH {pH:.0f}")
-    ax[1, 1].axhline(zeta_min, color="#d62728", lw=1)
-    ax[1, 1].text(0.5, zeta_min + 1, "30 mV", color="#d62728", ha="right", fontsize=8)
-    ax[1, 1].set_ylabel("|ζ| [mV]")
-    ax[1, 1].legend(frameon=False)
-    ax[1, 1].set_title("(d) cap 2: stability", fontsize=10)
+        ax[2].plot(w_fine, [zeta_abs(w, pH) for w in w_fine], color="#444", ls=ls, label=f"pH {pH:.0f}")
+    ax[2].axhline(zeta_min, color="#d62728", lw=1)
+    ax[2].text(0.5, zeta_min + 1, "30 mV", color="#d62728", ha="right", fontsize=9)
+    ax[2].set_ylabel("|ζ| [mV]")
+    ax[2].legend(frameon=False)
+    ax[2].set_title("(c) stability")
 
-    for a in ax.flat:
+    for a in ax:
         a.set_xlabel("Fe$_3$O$_4$ loading [wt%]")
         a.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()

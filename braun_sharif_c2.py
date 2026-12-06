@@ -145,7 +145,7 @@ if __name__ == "__main__":
             cp_w = cp_nanofluid(f["w_np"])
             T_model = [braun(L * m_a, m_a, T_w_i, T_db, T_wb, f["c"], f["n"], cp_w)["T_w_o"] for L in LG_fine]
             ax.plot(LG_fine, T_model, color=col, label=f"{name}, model")
-            ax.plot(LG, f["T_meas"], "o", color=col, mfc="white", mew=1.5, label=f"{name}, Sharif Fig. 14")
+            ax.plot(LG, f["T_meas"], "o", color=col, mfc="white", mew=1.5, label=f"{name}, Sharif et al.")
         ax.set_xlabel("L/G")
         ax.set_ylabel("outlet water temperature T$_{w,o}$ [°C]")
         ax.legend(frameon=False, fontsize=8)
