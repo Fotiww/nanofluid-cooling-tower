@@ -96,7 +96,7 @@ python export_results.py       # results.xlsx
 ## Limitations
 
 - Results above 0.15 wt% are extrapolations: c and n are only measured at 0 and 0.15 wt%.
-- c and n are assumed independent of ambient conditions, as in standard Merkel-based practice, so results at Kuwait design conditions (T_wb = 28 C) extrapolate beyond Sharif's tests.
+- c and n are assumed independent of ambient conditions, as in standard Merkel-based practice, so results at Kuwait design conditions (T_wb = 29.0 C) extrapolate beyond Sharif's tests.
 - Braun's model predicts supersaturated outlet air for inlet water above about 54 C, so it was only applied below 50 C.
 - Fe3O4 validation error (RMSE 1.0 C, growing with L/G) comes from Sharif's fitted c-n correlation: Merkel numbers implied by his measured temperatures deviate from it by up to 56 % at high L/G.
 - Stability rests on one study (Sahin et al., 2023). At 0.2 wt% and pH 6, |zeta| is within about 1 mV of the 30 mV criterion, inside the reading uncertainty, so 0.2 wt% needs pH control.
