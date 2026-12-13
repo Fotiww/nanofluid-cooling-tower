@@ -3,10 +3,10 @@ Fix 3 (main comments #3 and #7): loading scenarios as assumed bounds, and parame
 sweeps of system COP.
 
 #3  c is only known at 0 and 0.15 wt%. Above 0.15 wt% two assumed bounds:
-    lower : c, n stay at the 0.15 wt% refit values (no further gain)
+    lower : c, n stay at the 0.15 wt% published values (Sharif) (no further gain)
     upper : c follows the shape of the conductivity curve (Sahin Fig. 4c), scaled to
-            pass through the 0.15 wt% refit; this is optimistic, the air side controls
-    below 0.15 wt% both use linear interpolation between the two refit points
+            pass through the 0.15 wt% value; this is optimistic, the air side controls
+    below 0.15 wt% both use linear interpolation between the two measured points
 #7  COP_sys vs loading, T_wb, L/G and load, for water and nanofluid (Kuwait base point),
     plus a T_db check at the Kuwait wet-bulb
 """
@@ -19,7 +19,8 @@ from wt_sweep import sat, a_fit, w0_fit, max_stable_loading
 c_w, n_w = CN_MAIN["water"]
 c_nf, n_nf = CN_MAIN["Fe3O4 0.15%"]
 w_ref = 0.15
-base = dict(T_wb=28.9, T_db=45.0, LG=1.25, Q_L=2.0)     # Kuwait design point
+_kw = f2.climates["Kuwait design"]       # T_db is a placeholder there until checked in ASHRAE
+base = dict(T_wb=_kw["T_wb"], T_db=_kw["T_db"], LG=1.25, Q_L=2.0)     # Kuwait design point
 
 
 def c_n(w, bound):

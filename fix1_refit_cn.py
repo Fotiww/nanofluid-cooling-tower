@@ -1,5 +1,6 @@
 """
-refit c and n with our own Braun model.
+Side check (main comment #2): refit c and n with our own Braun model.
+The main case everywhere else uses Sharif's published c and n (CN_MAIN).
 
 Sharif's c and n were fitted with their Merkel method, so validating against the
 same points is circular. Here c and n are fitted by least squares on the measured
@@ -21,10 +22,16 @@ from braun_sharif_c2 import braun, cp_nanofluid, fluids, m_w_list, m_a, T_w_i, T
 LG = m_w_list / m_a
 n_bounds = {"free": (-1.5, 1.5), "bounded": (-1.0, 0.0)}
 
-# carried forward into the other fix files (free fit is the main result, bounded is the check)
-# rerun this file and update these if T_meas, T_wb or the model change
-CN_MAIN = {"water": (0.831, -0.291), "Fe3O4 0.15%": (2.330, 0.481)}
-CN_CHECK = {"water": (0.831, -0.291), "Fe3O4 0.15%": (2.282, 0.000)}
+# Main case carried into the other fix files: Sharif's published c and n (Braun convention).
+# The refit below is reported only as a side check (main comment #2): least-squares parameter
+# estimation is outside the scope of the course project, and the free fit for the nanofluid
+# gives n = +0.48, outside Braun's physical range (-1 <= n <= 0).
+CN_MAIN = {name: (f["c"], f["n"]) for name, f in fluids.items()}
+
+# refit values (free fit, and n bounded to -1..0); rerun this file and update these if
+# T_meas, T_wb or the model change
+CN_REFIT = {"water": (0.831, -0.291), "Fe3O4 0.15%": (2.330, 0.481)}
+CN_REFIT_BOUNDED = {"water": (0.831, -0.291), "Fe3O4 0.15%": (2.282, 0.000)}
 
 
 def T_model(m_w, c, n, cp_w):
@@ -100,7 +107,7 @@ if __name__ == "__main__":
     for (name, f), col in zip(fluids.items(), ["#1f5fa8", "#d62728"]):
         cp_w = cp_nanofluid(f["w_np"])
         ax.plot(LG, f["T_meas"], "o", color=col, mfc="white", mew=1.8, ms=7, label=f"{name}, Sharif et al.")
-        ax.plot(LG_fine, [T_model(L * m_a, *CN_MAIN[name], cp_w) for L in LG_fine], color=col,
+        ax.plot(LG_fine, [T_model(L * m_a, *CN_REFIT[name], cp_w) for L in LG_fine], color=col,
                 label=f"{name}, refit c, n")
         ax.plot(LG_fine, [T_model(L * m_a, f["c"], f["n"], cp_w) for L in LG_fine], color=col, ls="--",
                 lw=1, label=f"{name}, Sharif c, n")
