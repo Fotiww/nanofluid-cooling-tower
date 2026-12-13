@@ -72,12 +72,12 @@ python export_results.py       # results.xlsx
 - Stability is the binding cap: above about 0.215 wt% the nanofluid is unstable at pH 6 (|zeta| < 30 mV, DI-water data). Viscosity is not limiting (+12 % at 0.5 wt%).
 - Coupled chiller, 2 kW load, 5 C evaporator, 0.15 wt%:
   - Lab conditions: chiller COP 3.98 to 5.03 (+26 %), system COP with fan and pump 3.16 to 3.77 (+19 %).
-  - Kuwait design (T_db placeholder, see below): chiller COP 3.14 to 3.73 (+19 %), system COP 2.60 to 2.98 (+15 %).
+  - Kuwait design (ASHRAE 2025, WB 29.0 C / MCDB 35.5 C): chiller COP 3.13 to 3.72 (+19 %), system COP 2.60 to 2.98 (+15 %).
   - Compressor power saved about 100 W against at most 3 W of extra pump power.
-  - At fixed load the heat rejected falls about 4 %, and make-up water changes by -1 % (lab) to +5 % (Kuwait).
+  - At fixed load the heat rejected falls about 4 %, and make-up water changes by about -1 % at both points.
   - COP gain per K of condensing temperature: about 3.7 to 3.8 % per K.
-- System COP gain for 0.15 wt% (Kuwait base point) falls from +20 % to +13 % as T_wb rises from 18 to 32 C, from +17 % to +12 % as L/G rises from 0.625 to 1.875, and rises from +6 % to +29 % as the load on the tower rises from 1 to 3.5 kW. Changing T_db from 40 to 48 C at the Kuwait wet-bulb leaves the COP unchanged to two decimals.
-- Nanoparticle dosing at Kuwait design: about 0.7 to 16 g/h, depending on cycles of concentration (3 to 10), drift and deposition.
+- System COP gain for 0.15 wt% (Kuwait base point) falls from +20 % to +13 % as T_wb rises from 18 to 32 C, from +17 % to +12 % as L/G rises from 0.625 to 1.875, and rises from +6 % to +29 % as the load on the tower rises from 1 to 3.5 kW. Changing T_db from 32 to 48 C at the Kuwait wet-bulb changes system COP by at most 0.01.
+- Nanoparticle dosing at Kuwait design: about 0.6 to 14 g/h, depending on cycles of concentration (3 to 10), drift and deposition.
 
 ## Inputs and assumptions
 
@@ -87,7 +87,7 @@ python export_results.py       # results.xlsx
 - Inlet wet-bulb 19.1 C, back-calculated from Sharif Eq. 11 using Figs. 14 and 16 (all 10 points: 19.13 +/- 0.22 C).
 - Inlet dry-bulb assumed as wet-bulb + 8 K (changes T_w,o by less than 0.05 C for offsets of 5 to 10 K).
 - c and n are only measured at 0 and 0.15 wt%. Above 0.15 wt%, c follows two assumed bounds (held constant, or the shape of Sahin's conductivity data), and n is held at its 0.15 wt% value.
-- Kuwait design point: 0.4 % evaporation wet-bulb 28.9 C at Kuwait International Airport. **The dry-bulb of 45 C is a placeholder** until the mean coincident dry-bulb is checked in the ASHRAE Handbook - Fundamentals climatic design tables (see `fix2_system_cop.py`).
+- Kuwait design point: ASHRAE (2025) Handbook - Fundamentals (SI), Kuwait Intl (WMO 405820, 1999-2023), 0.4 % evaporation design: WB 29.0 C, mean coincident DB 35.5 C.
 - Sahin's viscosity correlation (Eq. 7) is used with the T and phi labels swapped; the printed form gives negative viscosity at 60 C.
 - Zeta potential values read from Sahin Fig. 10.
 - Pump penalty bounded between turbulent (mu^0.25) and laminar (mu^1) friction scaling, from Sharif's 78 W pump.
@@ -110,4 +110,5 @@ python export_results.py       # results.xlsx
 - Braun, J.E., Klein, S.A., Mitchell, J.W. (1989). Effectiveness models for cooling towers and cooling coils. ASHRAE Transactions 95(2).
 - Nakhaee Sharif, M. et al. (2025). Case Studies in Thermal Engineering 74, 106904.
 - Sahin, F. et al. (2023). Powder Technology 430, 118974.
+- ASHRAE (2025). ASHRAE Handbook - Fundamentals (SI), climatic design conditions, Kuwait Intl (WMO 405820). Atlanta, GA: ASHRAE.
 - Bell, I.H., Wronski, J., Quoilin, S., Lemort, V. (2014). Pure and pseudo-pure fluid thermophysical property evaluation and the open-source thermophysical property library CoolProp. Industrial & Engineering Chemistry Research 53(6), 2498-2508.

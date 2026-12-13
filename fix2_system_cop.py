@@ -7,7 +7,7 @@ Changes from chiller_loop.py:
 - eta_s depends on the pressure ratio (Brunin et al., 1997) instead of a constant 75%
 - COP_sys includes the tower fan and pump power
 - c, n: Sharif's published values (CN_MAIN in fix1_refit_cn.py); the refit is one side-check row
-- Kuwait point: 0.4% evaporation wet-bulb at Kuwait Intl
+- Kuwait point: ASHRAE 2025 0.4% evaporation WB 29.0 C / MCDB 35.5 C, Kuwait Intl (WMO 405820)
 - at a fixed load, Q_cond is set by the chiller: heat rejected, evaporation and make-up
   water come out of the coupled solution, not a fixed 37 C inlet
 - extra pump power from the nanofluid compared with the compressor power saved
@@ -39,11 +39,9 @@ drift_frac = 1e-5      # drift as a fraction of circulating water (0.001%)
 
 climates = {
     "Sharif lab": dict(T_wb=19.1, T_db=19.1 + 8),     # lab T_db not reported, T_w,o insensitive to it
-    # 0.4% evaporation WB, Kuwait Intl (OKBK).
-    # PLACEHOLDER: T_db = 45.0 C is not yet confirmed. Replace it with the mean coincident
-    # dry-bulb (MCDB) for this wet-bulb from the ASHRAE Handbook - Fundamentals climatic
-    # design tables, and cite the edition and table. T_wb = 28.9 C should be checked there too.
-    "Kuwait design": dict(T_wb=28.9, T_db=45.0),
+    # ASHRAE (2025), Handbook - Fundamentals (SI), climatic design conditions, Kuwait Intl
+    # (WMO 405820, period 1999-2023): 0.4% evaporation design WB 29.0 C, mean coincident DB 35.5 C
+    "Kuwait design": dict(T_wb=29.0, T_db=35.5),
 }
 
 cases = {
