@@ -24,7 +24,7 @@ c_pts, n_pts = 57, 41
 
 LG_list = [0.625, 1.25, 1.875]       # m_w = 2, 4, 6 kg/min
 cp_w = cp_nanofluid(0.0015)
-scenarios = {"linear": "#e07b00", "saturating": "#7b3fa0"}
+scenarios = {"lower": "#e07b00", "upper": "#7b3fa0"}   # assumed bounds above 0.15 wt% (wt_sweep.py)
 w_marks = [0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5]
 
 # cap-limited box: c from water to the largest c reached while stable, n between Sharif's two values
@@ -89,17 +89,17 @@ for LG in LG_list:
         stable = np.array([w <= w_max[6] for w in ws])
         idx = np.argmax(~stable)
         ax.plot([p[0] for p in cn[:idx + 1]], [p[1] for p in cn[:idx + 1]], e[:idx + 1],
-                color=col, lw=2.6, zorder=9, label=f"{s} (stable at pH 6)")
+                color=col, lw=2.6, zorder=9, label=f"{s} bound (stable at pH 6)")
         ax.plot([p[0] for p in cn[idx:]], [p[1] for p in cn[idx:]], e[idx:],
-                color=col, lw=2.0, ls="--", zorder=9, label=f"{s} (pH 8 only)")
+                color=col, lw=2.0, ls="--", zorder=9, label=f"{s} bound (pH 8 only)")
         for w in w_marks:
             c, n = c_n(w, s)
             ax.scatter(c, n, eps(c, n, LG) + 0.004, s=22, color=col, edgecolors="white",
                        linewidths=0.8, depthshade=False, zorder=10)
 
-    # label the loadings once, on the saturating path
+    # label the loadings once, on the upper-bound path
     for w in [0, 0.15, w_max[6], 0.5]:
-        c, n = c_n(w, "saturating")
+        c, n = c_n(w, "upper")
         ax.text(c - 0.2, n - 0.12, eps(c, n, LG) + 0.06, f"{w:.2f} wt%", fontsize=7.5, zorder=11,
                 bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
 
@@ -128,13 +128,13 @@ for LG in LG_list:
         ws = np.linspace(0, 0.5, 51)
         cn = np.array([c_n(w, s) for w in ws])
         k = np.searchsorted(ws, w_max[6], side="right")
-        ax.plot(cn[:k, 0], cn[:k, 1], color=col, lw=2.6, label=f"{s}, stable at pH 6")
-        ax.plot(cn[k - 1:, 0], cn[k - 1:, 1], color=col, lw=2, ls="--", label=f"{s}, pH 8 only")
+        ax.plot(cn[:k, 0], cn[:k, 1], color=col, lw=2.6, label=f"{s} bound, stable at pH 6")
+        ax.plot(cn[k - 1:, 0], cn[k - 1:, 1], color=col, lw=2, ls="--", label=f"{s} bound, pH 8 only")
         for w in w_marks:
             c, n = c_n(w, s)
             ax.plot(c, n, "o", ms=5, color=col, mec="white", mew=0.8)
     for w in [0, 0.15, 0.3, 0.5]:
-        c, n = c_n(w, "linear")
+        c, n = c_n(w, "upper")
         ax.annotate(f"{w:g} wt%", (c, n), xytext=(4, 6), textcoords="offset points", fontsize=8)
     ax.set_xlabel("c")
     ax.set_ylabel("n (Braun)")

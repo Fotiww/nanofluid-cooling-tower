@@ -1,3 +1,5 @@
+# SUPERSEDED by fix2_system_cop.py (5 C evaporator, pressure-ratio eta_s, fan + pump power,
+# fixed-load evaporation). Kept for reference only; do not report numbers from this file.
 """
 Cooling tower coupled to a simple vapour-compression chiller.
 

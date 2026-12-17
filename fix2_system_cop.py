@@ -6,8 +6,8 @@ Changes from chiller_loop.py:
 - chilled-water basis: T_evap = 5 C (chilled water 12/7 C) instead of a 20 C room
 - eta_s depends on the pressure ratio (Brunin et al., 1997) instead of a constant 75%
 - COP_sys includes the tower fan and pump power
-- c, n from fix1_refit_cn.py (refit with our model)
-- Kuwait point: 0.4% evaporation wet-bulb at Kuwait Intl
+- c, n: Sharif's published values (CN_MAIN in fix1_refit_cn.py); the refit is one side-check row
+- Kuwait point: ASHRAE 2025 0.4% evaporation WB 29.0 C / MCDB 35.5 C, Kuwait Intl (WMO 405820)
 - at a fixed load, Q_cond is set by the chiller: heat rejected, evaporation and make-up
   water come out of the coupled solution, not a fixed 37 C inlet
 - extra pump power from the nanofluid compared with the compressor power saved
@@ -19,7 +19,7 @@ from scipy.optimize import brentq
 from CoolProp.CoolProp import PropsSI
 from braun_sharif_c2 import braun, cp_nanofluid, m_a
 from wt_sweep import mu_sahin
-from fix1_refit_cn import CN_MAIN, CN_CHECK
+from fix1_refit_cn import CN_MAIN, CN_REFIT
 
 # chiller inputs
 R = "R134a"
@@ -39,13 +39,15 @@ drift_frac = 1e-5      # drift as a fraction of circulating water (0.001%)
 
 climates = {
     "Sharif lab": dict(T_wb=19.1, T_db=19.1 + 8),     # lab T_db not reported, T_w,o insensitive to it
-    "Kuwait design": dict(T_wb=28.9, T_db=45.0),      # 0.4% evaporation WB, Kuwait Intl (OKBK); check T_db (MCDB) in ASHRAE Fundamentals
+    # ASHRAE (2025), Handbook - Fundamentals (SI), climatic design conditions, Kuwait Intl
+    # (WMO 405820, period 1999-2023): 0.4% evaporation design WB 29.0 C, mean coincident DB 35.5 C
+    "Kuwait design": dict(T_wb=29.0, T_db=35.5),
 }
 
 cases = {
     "water":                 dict(w=0.0,  cn=CN_MAIN["water"]),
-    "Fe3O4 0.15% (refit)":   dict(w=0.15, cn=CN_MAIN["Fe3O4 0.15%"]),
-    "Fe3O4 0.15% (n<=0)":    dict(w=0.15, cn=CN_CHECK["Fe3O4 0.15%"]),
+    "Fe3O4 0.15%":           dict(w=0.15, cn=CN_MAIN["Fe3O4 0.15%"]),
+    "Fe3O4 0.15% (refit)":   dict(w=0.15, cn=CN_REFIT["Fe3O4 0.15%"]),   # side check only
 }
 
 
@@ -148,7 +150,7 @@ if __name__ == "__main__":
     Ps = [PropsSI("P", "T", T, "Q", 0, R) / 1000 for T in Tsat]
     fig, ax = plt.subplots(figsize=(7.5, 5.5))
     ax.plot(hl + hv[::-1], Ps + Ps[::-1], color="k", lw=1)
-    for (name, col, dy) in [("water", "#1f5fa8", 6), ("Fe3O4 0.15% (refit)", "#d62728", -16)]:
+    for (name, col, dy) in [("water", "#1f5fa8", 6), ("Fe3O4 0.15%", "#d62728", -16)]:
         r = results["Kuwait design"][name]
         P_low, P_high = [p / 1000 for p in r["P"]]
         h = r["h"]

@@ -3,10 +3,12 @@ Nanoparticle loading sweep for the Sharif C2 tower (Braun model), with two caps:
   1. viscosity  - Sahin et al. (2023) correlation -> viscosity ratio, PER, pump penalty
   2. stability  - Sahin et al. (2023) zeta potential, |zeta| >= 30 mV at a given pH
 
-c and n are only known at 0 and 0.15 wt% (Sharif Table 7), so two scenarios are used for c:
-  linear      : c changes linearly with w through the two known points
-  saturating  : c follows the measured trend of thermal conductivity enhancement
-                with w (Sahin Fig. 4c), scaled to pass through 0.15 wt%
+c and n are only known at 0 and 0.15 wt% (Sharif Table 7). Below 0.15 wt% c is interpolated
+linearly. Above it, two ASSUMED BOUNDS are used (not physical models; main comment #3):
+  lower : c stays at its 0.15 wt% value (no further gain)
+  upper : c follows the shape of the thermal conductivity enhancement with w (Sahin Fig. 4c),
+          scaled to pass through 0.15 wt%; optimistic, since the air side controls the transfer
+("linear", straight-line extrapolation of c, is kept in fraction() for reference only.)
 n is interpolated between the two known points and held at its 0.15 wt% value above it.
 """
 import numpy as np
@@ -69,7 +71,11 @@ def fraction(w, scenario):
     """Fraction of the 0 -> 0.15 wt% change in c and n reached at w."""
     if scenario == "linear":
         return w / w_ref
-    return sat(w, a_fit, w0_fit) / sat(w_ref, a_fit, w0_fit)
+    if scenario == "lower" or w <= w_ref:
+        return min(w / w_ref, 1.0)
+    if scenario in ("upper", "saturating"):
+        return sat(w, a_fit, w0_fit) / sat(w_ref, a_fit, w0_fit)
+    raise ValueError(f"unknown scenario {scenario!r}")
 
 
 def c_n(w, scenario):
@@ -110,14 +116,14 @@ def max_stable_loading(pH, w_hi=0.5):
 
 
 if __name__ == "__main__":
-    scenarios = ["linear", "saturating"]
+    scenarios = ["lower", "upper"]
     res = {s: [run(w, s) for w in w_list] for s in scenarios}
     fine = {s: [run(w, s) for w in w_fine] for s in scenarios}
-    Q0 = res["linear"][0]["Q"]
+    Q0 = res["lower"][0]["Q"]
 
-    print(f"saturating fit: enhancement = {a_fit:.2f} (1 - exp(-w/{w0_fit:.3f}))  [%]")
+    print(f"upper-bound shape fit: enhancement = {a_fit:.2f} (1 - exp(-w/{w0_fit:.3f}))  [%]")
     for s in scenarios:
-        print(f"\n{s}")
+        print(f"\n{s} bound")
         print(" wt%    c      n       eps    T_w,o   dQ [W]  mu_r    PER   dP_pump [W]   |zeta| pH6/pH8")
         for w, r in zip(w_list, res[s]):
             z6, z8 = zeta_abs(w, 6), zeta_abs(w, 8)
@@ -132,14 +138,14 @@ if __name__ == "__main__":
         # figures 
 
     fig, ax = plt.subplots(1, 3, figsize=(16, 5))
-    colors = {"linear": "#1f5fa8", "saturating": "#e07b00"}
+    colors = {"lower": "#1f5fa8", "upper": "#e07b00"}
 
     # unstable region at pH 6
     unstable6 = [w for w in w_fine if zeta_abs(w, 6) < zeta_min]
     w_unstable = min(unstable6) if unstable6 else None
 
     for s in scenarios:
-        ax[0].plot(w_fine, [r["eps"] for r in fine[s]], color=colors[s], label=s)
+        ax[0].plot(w_fine, [r["eps"] for r in fine[s]], color=colors[s], label=f"{s} bound (assumed)")
         ax[0].plot(w_list, [r["eps"] for r in res[s]], "o", color=colors[s], ms=5)
         ax[1].plot(w_fine, [r["T_w_o"] for r in fine[s]], color=colors[s], label=s)
         ax[1].plot(w_list, [r["T_w_o"] for r in res[s]], "o", color=colors[s], ms=5)
